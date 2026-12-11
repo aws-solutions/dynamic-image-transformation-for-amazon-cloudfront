@@ -23,9 +23,12 @@ export function getPathCacheKey(path: string): string {
 }
 
 /**
- * Normalize path for consistent caching
+ * Normalize path for consistent caching.
+ *
+ * Both a stored pattern and a requested path must pass through this function:
+ * matching only holds when the two sides are normalized identically.
  */
-function normalizePath(path: string): string {
+export function normalizePath(path: string): string {
   return path
     .toLowerCase()
     .replace(/\/+/g, '/') // Replace multiple slashes with single slash
