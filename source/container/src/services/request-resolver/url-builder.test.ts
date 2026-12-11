@@ -33,7 +33,7 @@ describe('UrlBuilder.resolvePath', () => {
 
     it('should handle /path/image.png with /origin', () => {
       const result = UrlBuilder.buildOriginUrl(mockReq('/path/image.png'), origin);
-      expect(result).toBe(`${DOMAIN}/path/origin/image.png`);
+      expect(result).toBe(`${DOMAIN}/origin/path/image.png`);
     });
 
     it('should handle /image.png with /origin', () => {
@@ -50,7 +50,7 @@ describe('UrlBuilder.resolvePath', () => {
 
     it('should handle /path/image.png with origin/', () => {
       const result = UrlBuilder.buildOriginUrl(mockReq('/path/image.png'), origin);
-      expect(result).toBe(`${DOMAIN}/path/origin/image.png`);
+      expect(result).toBe(`${DOMAIN}/origin/path/image.png`);
     });
 
     it('should handle /image.png with origin/', () => {
@@ -67,7 +67,7 @@ describe('UrlBuilder.resolvePath', () => {
 
     it('should handle /path/image.png with /origin/', () => {
       const result = UrlBuilder.buildOriginUrl(mockReq('/path/image.png'), origin);
-      expect(result).toBe(`${DOMAIN}/path/origin/image.png`);
+      expect(result).toBe(`${DOMAIN}/origin/path/image.png`);
     });
 
     it('should handle /image.png with /origin/', () => {
@@ -84,7 +84,7 @@ describe('UrlBuilder.resolvePath', () => {
 
     it('should handle /path/image.png with origin', () => {
       const result = UrlBuilder.buildOriginUrl(mockReq('/path/image.png'), origin);
-      expect(result).toBe(`${DOMAIN}/path/origin/image.png`);
+      expect(result).toBe(`${DOMAIN}/origin/path/image.png`);
     });
 
     it('should handle /image.png with origin', () => {
@@ -110,6 +110,20 @@ describe('UrlBuilder.resolvePath', () => {
       } as OriginConfiguration;
       const result = UrlBuilder.buildOriginUrl(mockReq('/'), origin);
       expect(result).toBe(`${DOMAIN}/origin`);
+    });
+  });
+
+  describe('originPath is prepended to the whole request path', () => {
+    const origin: OriginConfiguration = {
+      originDomain: DOMAIN,
+      originPath: '/base/path/'
+    } as OriginConfiguration;
+
+    // The origin path is the base location on the origin; every directory of the request path
+    // belongs below it, not in front of it.
+    it('should place a multi-level request path below the originPath', () => {
+      const result = UrlBuilder.buildOriginUrl(mockReq('/a/b/c/image.jpg'), origin);
+      expect(result).toBe(`${DOMAIN}/base/path/a/b/c/image.jpg`);
     });
   });
 });
