@@ -32,9 +32,33 @@ describe('PathMappingCache', () => {
     it('should return path mapping when found in cache', async () => {
       // Pre-populate cache
       await pathMappingCache.cachePathMapping(testPathMapping);
-      
+
       const result = await pathMappingCache.findBestMatch(testPathMapping.pathPattern);
       expect(result).toEqual(testPathMapping);
+    });
+
+    it('should match a request path that differs from the pattern only in case', async () => {
+      await pathMappingCache.cachePathMapping({
+        pathPattern: '/images/products/*',
+        originId: 'origin-1'
+      });
+
+      // Patterns are stored lower-cased, so the request path must be normalized too
+      // or an uppercase segment never matches its pattern.
+      const result = await pathMappingCache.findBestMatch('/Images/Products/Shoe.jpg');
+      expect(result?.originId).toBe('origin-1');
+    });
+
+    it('should still prefer the longest match when a request path is upper-case', async () => {
+      await pathMappingCache.bulkCachePathMappings([
+        { pathPattern: '/images/*', originId: 'origin-broad' },
+        { pathPattern: '/images/products/*', originId: 'origin-specific' }
+      ]);
+
+      const result = await pathMappingCache.findBestMatch('/IMAGES/PRODUCTS/Shoe.jpg');
+
+      // Case-insensitive matching must not weaken the longest-match rule.
+      expect(result?.originId).toBe('origin-specific');
     });
   });
 

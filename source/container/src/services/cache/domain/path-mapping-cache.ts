@@ -3,7 +3,7 @@
 
 import { TrieCache } from '../implementations/trie-cache';
 import { PATH_MAPPING_CACHE_CONFIG } from '../config/cache-defaults';
-import { getPathCacheKey } from '../utils/simplified-cache-key';
+import { normalizePath } from '../utils/simplified-cache-key';
 import { DDBDriver } from '../../database/ddb-driver.interface';
 import { ddbDriver } from '../../database';
 
@@ -28,14 +28,16 @@ export class PathMappingCache {
    * This is the primary method for request routing
    */
   async findBestMatch(requestPath: string): Promise<PathMapping | null> {
-    return await this.cache.findLongestPrefix(requestPath);
+    // Patterns are stored lower-cased and slash-collapsed; the requested path must
+    // be normalized the same way or an uppercase segment never matches its pattern.
+    return await this.cache.findLongestPrefix(normalizePath(requestPath));
   }
 
   /**
    * Manually cache a path mapping
    */
   async cachePathMapping(mapping: PathMapping): Promise<void> {
-    const cacheKey = getPathCacheKey(mapping.pathPattern);
+    const cacheKey = normalizePath(mapping.pathPattern);
     await this.cache.set(cacheKey, mapping);
   }
 
@@ -43,7 +45,7 @@ export class PathMappingCache {
    * Remove path mapping from cache
    */
   async invalidatePathMapping(pathPattern: string): Promise<void> {
-    const cacheKey = getPathCacheKey(pathPattern);
+    const cacheKey = normalizePath(pathPattern);
     await this.cache.delete(cacheKey);
   }
 
