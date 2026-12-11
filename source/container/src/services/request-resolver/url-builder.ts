@@ -10,26 +10,14 @@ export class UrlBuilder {
     return originResult.originDomain + path;
   }
 
-  // originPath is spliced in before the filename and the request's directory prefix is kept
-  // (/a/img.png + /o -> /a/o/img.png). Pinned by url-builder.test.ts; changing it breaks deployed originPath users.
+  // originPath is the base location on the origin, so it is prepended to the whole request path
+  // (/a/img.png + /o -> /o/a/img.png), matching the Admin UI's "path to append to the origin domain name".
   private static buildFullPath(requestPath: string, originResult: OriginConfiguration): string {
-    const { directory, filename } = this.splitPath(requestPath);
     const startsWithSlash = requestPath.startsWith('/');
-    const segments = [];
-    
-    if (directory) {
-      segments.push(directory);
-    }
-    
-    if (originResult.originPath) {
-      segments.push(originResult.originPath);
-    }
-    
-    if (filename) {
-      segments.push(filename);
-    }
-    
-    const result = this.joinPathSegments(...segments);
+    // A bare "/" request adds nothing below the origin path.
+    const resourcePath = requestPath === '/' && originResult.originPath ? '' : requestPath;
+
+    const result = this.joinPathSegments(originResult.originPath ?? '', resourcePath);
     return startsWithSlash && !result.startsWith('/') ? '/' + result : result;
   }
 
@@ -49,22 +37,5 @@ export class UrlBuilder {
     });
     
     return normalized.join('/');
-  }
-
-  private static splitPath(fullPath: string): { directory: string; filename: string } {
-    const lastSlashIndex = fullPath.lastIndexOf('/');
-    
-    if (lastSlashIndex === -1) {
-      return { directory: '', filename: fullPath };
-    }
-    
-    if (lastSlashIndex === fullPath.length - 1) {
-      return { directory: fullPath.slice(0, -1), filename: '' };
-    }
-    
-    return {
-      directory: fullPath.substring(0, lastSlashIndex),
-      filename: fullPath.substring(lastSlashIndex + 1)
-    };
   }
 }

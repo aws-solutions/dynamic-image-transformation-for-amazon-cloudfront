@@ -139,7 +139,8 @@ describe('RequestResolverService Integration Tests', () => {
 
       await requestResolver.resolve(req, imageRequest);
 
-      expect(imageRequest.origin?.url).toContain('test-bucket-1');
+      // origin bucket1 has originPath /images, which is prepended to the whole request path
+      expect(imageRequest.origin?.url).toBe('https://test-bucket-1.s3.amazonaws.com/images/images/test.jpg');
     });
 
     test('should resolve request with path mapping only', async () => {
@@ -148,7 +149,8 @@ describe('RequestResolverService Integration Tests', () => {
 
       await requestResolver.resolve(req, imageRequest);
 
-      expect(imageRequest.origin?.url).toContain('example.com');
+      // origin external1 has originPath /images, which is prepended to the whole request path
+      expect(imageRequest.origin?.url).toBe('https://example.com/images/external/image.png');
     });
 
     test('should throw OriginNotFoundError when neither path nor host mappings match', async () => {
