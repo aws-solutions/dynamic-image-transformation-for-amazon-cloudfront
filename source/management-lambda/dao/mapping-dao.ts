@@ -145,6 +145,8 @@ export class MappingDAO extends BaseDAO<DBMapping, Mapping> {
         description: mapping.description,
         originId: mapping.originId,
         policyId: mapping.policyId,
+        // Only stored when enabled, so items of mappings without the flag stay unchanged.
+        ...(mapping.stripPathPattern === true && { stripPathPattern: true }),
       },
       CreatedAt: mapping.createdAt,
       UpdatedAt: mapping.updatedAt,
@@ -165,7 +167,12 @@ export class MappingDAO extends BaseDAO<DBMapping, Mapping> {
       createdAt: dbMapping.CreatedAt,
       updatedAt: dbMapping.UpdatedAt,
     };
-    if (dbMapping.GSI1PK === DBEntityType.PATH_MAPPING) return { ...item, pathPattern: dbMapping.GSI1SK };
+    if (dbMapping.GSI1PK === DBEntityType.PATH_MAPPING)
+      return {
+        ...item,
+        pathPattern: dbMapping.GSI1SK,
+        ...(dbMapping.Data.stripPathPattern === true && { stripPathPattern: true }),
+      };
     else return { ...item, hostHeaderPattern: dbMapping.GSI1SK };
   }
 

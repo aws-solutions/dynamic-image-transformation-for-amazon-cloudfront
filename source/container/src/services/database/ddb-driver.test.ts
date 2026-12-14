@@ -38,6 +38,21 @@ describe('DDBDriverImpl', () => {
       expect(result).toEqual([]);
     });
 
+    it('maps stripPathPattern only when enabled', async () => {
+      ddbMock.on(QueryCommand).resolves({
+        Items: [
+          marshall({ GSI1SK: '/a/*', Data: { originId: 'o1', stripPathPattern: true } }),
+          marshall({ GSI1SK: '/b/*', Data: { originId: 'o2', stripPathPattern: false } })
+        ]
+      });
+
+      const driver = new DDBDriverImpl(tableName, new DynamoDBClient({}));
+      const result = await driver.getAllPathMappings();
+
+      expect(result[0]).toEqual({ pathPattern: '/a/*', originId: 'o1', policyId: undefined, stripPathPattern: true });
+      expect(result[1]).not.toHaveProperty('stripPathPattern');
+    });
+
     it('Should return mapped path mappings', async () => {
       const item = marshall({
         GSI1SK: '/images/*',

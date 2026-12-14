@@ -27,6 +27,18 @@ const pathPatternSchema = z
   .regex(/^\/(?:[a-zA-Z0-9._-]+\/?)*(?:\*)?$/, "Invalid path pattern - use format: /path or /path/* for wildcards");
 const originIdSchema = z.uuid({ version: "v4" });
 const policyIdSchema = z.uuid({ version: "v4" });
+// When true, the literal part of the matched path pattern is removed from the request path
+// before it is sent to the origin (/api/* + /api/a.png -> origin receives /a.png).
+const stripPathPatternSchema = z.boolean();
+
+const stripRequiresPathPattern = {
+  check: (data: { stripPathPattern?: boolean | null; pathPattern?: string | null }) =>
+    data.stripPathPattern !== true || !!data.pathPattern,
+  params: {
+    message: "stripPathPattern can only be enabled for path pattern mappings",
+    path: ["stripPathPattern"],
+  },
+};
 
 /**
  * Zod schema for Mapping entity
@@ -39,6 +51,7 @@ const MappingSchema = z
     description: descriptionSchema.optional(),
     hostHeaderPattern: hostHeaderPatternSchema.optional(),
     pathPattern: pathPatternSchema.optional(),
+    stripPathPattern: stripPathPatternSchema.optional(),
     originId: originIdSchema,
     policyId: policyIdSchema.optional(),
     createdAt: z.iso.datetime(),
@@ -51,7 +64,8 @@ const MappingSchema = z
   .refine((data) => !(data.hostHeaderPattern && data.pathPattern), {
     message: "Mapping cannot have both hostHeaderPattern and pathPattern",
     path: ["hostHeaderPattern", "pathPattern"],
-  });
+  })
+  .refine(stripRequiresPathPattern.check, stripRequiresPathPattern.params);
 
 /**
  * Zod schema for mapping create request
@@ -63,6 +77,7 @@ const MappingCreateSchema = z
     description: descriptionSchema.optional(),
     hostHeaderPattern: hostHeaderPatternSchema.optional(),
     pathPattern: pathPatternSchema.optional(),
+    stripPathPattern: stripPathPatternSchema.optional(),
     originId: originIdSchema,
     policyId: policyIdSchema.optional(),
   })
@@ -73,7 +88,8 @@ const MappingCreateSchema = z
   .refine((data) => !(data.hostHeaderPattern && data.pathPattern), {
     message: "Mapping cannot have both hostHeaderPattern and pathPattern",
     path: ["hostHeaderPattern", "pathPattern"],
-  });
+  })
+  .refine(stripRequiresPathPattern.check, stripRequiresPathPattern.params);
 
 /**
  * Zod schema for mapping update request
@@ -85,6 +101,7 @@ const MappingUpdateSchema = z
     description: descriptionSchema.nullable().optional(),
     hostHeaderPattern: hostHeaderPatternSchema.nullable().optional(),
     pathPattern: pathPatternSchema.nullable().optional(),
+    stripPathPattern: stripPathPatternSchema.nullable().optional(),
     originId: originIdSchema.optional(),
     policyId: policyIdSchema.nullable().optional(),
   })
@@ -96,9 +113,10 @@ const MappingUpdateSchema = z
       const hasPath = data.pathPattern !== undefined;
       const hasOrigin = data.originId !== undefined;
       const hasPolicy = data.policyId !== undefined;
+      const hasStrip = data.stripPathPattern !== undefined;
 
       // Must have at least one field to update
-      const hasAnyField = hasName || hasDescription || hasHost || hasPath || hasOrigin || hasPolicy;
+      const hasAnyField = hasName || hasDescription || hasHost || hasPath || hasOrigin || hasPolicy || hasStrip;
       if (!hasAnyField) return false;
 
       // Cannot set both patterns simultaneously (null counts as "touching" the field but not "setting" it)
@@ -117,7 +135,9 @@ const MappingUpdateSchema = z
       message: "At least one field must be provided for update, cannot set both patterns, and cannot remove both patterns simultaneously",
       path: ["hostHeaderPattern", "pathPattern"],
     }
-  );
+  )
+  // The merged entity is validated again by MappingSchema; this rejects the obvious conflict early.
+  .refine((data) => !(data.stripPathPattern === true && data.hostHeaderPattern), stripRequiresPathPattern.params);
 
 // Type exports for use with mapping requests for static type checking
 export type Mapping = z.infer<typeof MappingSchema>;
