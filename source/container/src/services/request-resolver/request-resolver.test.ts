@@ -54,6 +54,45 @@ describe('RequestResolverService', () => {
     );
   });
 
+  describe('stripPathPattern', () => {
+    const imageRequest = (): ImageProcessingRequest => ({
+      requestId: 'test-strip',
+      timestamp: Date.now(),
+      response: { headers: {} }
+    });
+    const origin = {
+      originId: 'origin-1',
+      originName: 'test-origin',
+      originDomain: 'https://test-bucket.s3.amazonaws.com'
+    };
+    const run = async (mappingResult: any, path = '/images/a/test.jpg') => {
+      mockMappingResolver.resolve.mockResolvedValue(mappingResult);
+      mockOriginResolver.resolve.mockResolvedValue(origin);
+      mockConnectionManager.fetchOriginImage.mockResolvedValue(undefined);
+      const req = imageRequest();
+      await service.resolve({ path, get: jest.fn().mockReturnValue('example.com') } as any, req);
+      return req.origin?.url;
+    };
+
+    it('strips the matched pattern when the path mapping enables it', async () => {
+      const pathMapping = { pathPattern: '/images/*', originId: 'origin-1', stripPathPattern: true };
+      const url = await run({ pathMatch: pathMapping, selectedMapping: pathMapping, resolvedBy: 'path' });
+      expect(url).toBe('https://test-bucket.s3.amazonaws.com/a/test.jpg');
+    });
+
+    it('keeps the full path when the flag is not set', async () => {
+      const pathMapping = { pathPattern: '/images/*', originId: 'origin-1' };
+      const url = await run({ pathMatch: pathMapping, selectedMapping: pathMapping, resolvedBy: 'path' });
+      expect(url).toBe('https://test-bucket.s3.amazonaws.com/images/a/test.jpg');
+    });
+
+    it('does not strip for host header mappings', async () => {
+      const hostMapping = { hostPattern: 'example.com', originId: 'origin-1' };
+      const url = await run({ hostMatch: hostMapping, selectedMapping: hostMapping, resolvedBy: 'host' });
+      expect(url).toBe('https://test-bucket.s3.amazonaws.com/images/a/test.jpg');
+    });
+  });
+
   it('should resolve requests successfully with path mapping', async () => {
     const mockReq = {
       path: '/images/test.jpg',

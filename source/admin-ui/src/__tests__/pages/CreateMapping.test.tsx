@@ -140,4 +140,32 @@ describe('CreateMapping', () => {
     // Help panel is toggled via breadcrumb component
     expect(screen.getByRole('heading', { name: 'Create mapping' })).toBeInTheDocument();
   });
+
+  describe('strip path pattern checkbox', () => {
+    const checkbox = () => screen.getByRole('checkbox', { name: /strip path pattern from origin request/i });
+
+    it('is disabled and unchecked without a path pattern', () => {
+      renderWithProviders(<CreateMapping />);
+      expect(checkbox()).toBeDisabled();
+      expect(checkbox()).not.toBeChecked();
+    });
+
+    it('can be enabled once a path pattern is entered', () => {
+      renderWithProviders(<CreateMapping />);
+      fireEvent.change(screen.getByLabelText('Path pattern'), { target: { value: '/api/*' } });
+      expect(checkbox()).toBeEnabled();
+      fireEvent.click(checkbox());
+      expect(checkbox()).toBeChecked();
+    });
+
+    it('is unchecked again when the path pattern is cleared', () => {
+      renderWithProviders(<CreateMapping />);
+      const pathInput = screen.getByLabelText('Path pattern');
+      fireEvent.change(pathInput, { target: { value: '/api/*' } });
+      fireEvent.click(checkbox());
+      fireEvent.change(pathInput, { target: { value: '' } });
+      expect(checkbox()).toBeDisabled();
+      expect(checkbox()).not.toBeChecked();
+    });
+  });
 });

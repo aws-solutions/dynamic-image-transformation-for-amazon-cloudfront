@@ -115,6 +115,41 @@ describe("MappingService", () => {
       expect(mockDynamoDBCommands.put).not.toHaveBeenCalled();
     });
   });
+  describe("stripPathPattern", () => {
+    it("enables the flag on a path mapping and persists it", async () => {
+      mockEntityLookups(mockPathMappingDDB);
+      mockDynamoDBCommands.put.mockResolvedValue({});
+
+      const result = await mappingService.update(mockUUIDV4, { stripPathPattern: true });
+
+      expect(result.stripPathPattern).toBe(true);
+      expect(mockDynamoDBCommands.put.mock.calls[0][0].Item.Data.stripPathPattern).toBe(true);
+    });
+
+    it("clears the flag with null", async () => {
+      mockEntityLookups({ ...mockPathMappingDDB, Data: { ...mockPathMappingDDB.Data, stripPathPattern: true } });
+      mockDynamoDBCommands.put.mockResolvedValue({});
+
+      const result = await mappingService.update(mockUUIDV4, { stripPathPattern: null });
+
+      expect(result.stripPathPattern).toBeUndefined();
+      expect(mockDynamoDBCommands.put.mock.calls[0][0].Item.Data).not.toHaveProperty("stripPathPattern");
+    });
+
+    it("rejects enabling the flag on a host header mapping", async () => {
+      mockDynamoDBCommands.get.mockResolvedValueOnce({ Item: mockHostHeaderMappingDDB });
+
+      await expect(mappingService.update(mockUUIDV4, { stripPathPattern: true })).rejects.toThrow(BadRequestError);
+      expect(mockDynamoDBCommands.put).not.toHaveBeenCalled();
+    });
+
+    it("rejects it on create of a host header mapping", async () => {
+      await expect(
+        mappingService.create({ ...mockHostHeaderMappingCreateRequest, stripPathPattern: true })
+      ).rejects.toThrow(BadRequestError);
+    });
+  });
+
   describe("uniqueness", () => {
     const PATH = DBEntityType.PATH_MAPPING as const;
     const HOST = DBEntityType.HOST_HEADER_MAPPING as const;

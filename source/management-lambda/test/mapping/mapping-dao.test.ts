@@ -41,6 +41,22 @@ describe("MappingDAO", () => {
         expect(result).toEqual(mockPathMapping);
       });
     });
+
+    describe("stripPathPattern", () => {
+      it("stores the flag in Data only when enabled", () => {
+        expect(pathMappingDAO.convertToDB({ ...mockPathMapping, stripPathPattern: true }).Data.stripPathPattern).toBe(
+          true
+        );
+        expect(pathMappingDAO.convertToDB({ ...mockPathMapping, stripPathPattern: false }).Data).not.toHaveProperty(
+          "stripPathPattern"
+        );
+      });
+
+      it("round-trips the flag", () => {
+        const db = pathMappingDAO.convertToDB({ ...mockPathMapping, stripPathPattern: true });
+        expect(pathMappingDAO.convertFromDB(db)).toEqual({ ...mockPathMapping, stripPathPattern: true });
+      });
+    });
   });
 
   describe("Host Header Mapping", () => {

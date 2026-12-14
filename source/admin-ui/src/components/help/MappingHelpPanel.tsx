@@ -30,6 +30,15 @@ export const MappingHelpPanel: React.FC = () => (
       </Box>
 
       <Box>
+        <strong>Strip path pattern:</strong>
+        <p>
+          By default the full request path is sent to the origin. When "Strip path pattern" is enabled on a
+          path mapping, the matched pattern is removed first: with /api/* a request for /api/a/b.png fetches
+          /a/b.png (below the origin path, if one is set).
+        </p>
+      </Box>
+
+      <Box>
         <strong>Getting Started:</strong>
         <ol>
           <li>Click "Create mapping" to define a new routing rule</li>
