@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [8.1.4] - 2026-12-29
+
+### Security
+
+- Bump `@aws-cdk/asset-node-proxy-agent-v6` to 2.1.3, which updates the `basic-ftp` and `ip-address` copies bundled in its Lambda layer to 5.3.1 and 10.7.0, to mitigate [CVE-2026-44240](https://avd.aquasec.com/nvd/cve-2026-44240) and [CVE-2026-69192](https://avd.aquasec.com/nvd/cve-2026-69192)
+- Bump `cross-spawn` to 7.1.2 to mitigate [CVE-2026-137199](https://avd.aquasec.com/nvd/cve-2026-137199)
+- Bump `jsdom` to 28.1.0 to pull in `parse5` 8.1.1, mitigating [CVE-2026-133245](https://avd.aquasec.com/nvd/cve-2026-133245)
+- Bump `react-router` to 8.5.5 to mitigate [CVE-2026-139995](https://avd.aquasec.com/nvd/cve-2026-139995)
+- Bump `semver` to 6.3.2 and 7.8.6 to mitigate [CVE-2026-137201](https://avd.aquasec.com/nvd/cve-2026-137201). The copies bundled inside `aws-cdk-lib` 2.273.0 and `@aws-cdk/cloud-assembly-schema` are still 7.7.4 and 7.8.5
+- Bump `vite` to 7.3.8 to mitigate [CVE-2026-140097](https://avd.aquasec.com/nvd/cve-2026-140097). This updates its `esbuild` dependency to 0.28.2 as well (built with Go 1.26.5, was 0.25.12 built with Go 1.23.12), to mitigate [CVE-2025-58186](https://avd.aquasec.com/nvd/cve-2025-58186) in the Go standard library
+
 ## [8.1.3] - 2026-10-29
 
 ### Changed

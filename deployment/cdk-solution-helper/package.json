@@ -25,9 +25,6 @@
     "aws-cdk-lib": "2.273.0"
   },
   "overrides": {
-    "semver": "7.5.4",
-    "minimatch@3": "3.1.5",
-    "minimatch@5": "5.1.9",
     "picomatch@2": "2.3.2",
     "picomatch@4": "4.0.4",
     "brace-expansion@1": "1.1.21",
@@ -39,8 +36,5 @@
     "fast-uri@3": ">=3.1.4",
     "js-yaml@3": "3.15.2",
     "js-yaml@4": "4.3.2"
-  },
-  "resolutions": {
-    "semver": "7.5.4"
   }
 }
