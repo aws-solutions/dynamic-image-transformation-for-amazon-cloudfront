@@ -20,8 +20,8 @@
     "aws-amplify": "^6.15.5",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "zod": "^4.6.6",
-    "react-router": "^8.3.0"
+    "react-router": "^8.3.0",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
@@ -42,12 +42,12 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "^28.1.0",
     "msw": "^2.6.4",
     "prettier": "^3.6.2",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.39.1",
-    "vite": "^6.4.4",
+    "vite": "^7.3.8",
     "vitest": "^4.1.12"
   },
   "scripts": {
@@ -85,7 +85,6 @@
     "js-cookie": "^3.0.7",
     "ws": "8.21.0",
     "postcss": "8.5.23",
-    "esbuild": "0.25.12",
     "@babel/core": "7.29.6",
     "js-yaml@4": "4.3.2",
     "browserslist": ">=4.28.7",

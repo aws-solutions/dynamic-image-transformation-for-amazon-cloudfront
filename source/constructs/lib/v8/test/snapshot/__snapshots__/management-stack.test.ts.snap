@@ -599,7 +599,7 @@ Temporary Password: <strong>{####}</strong>
         "Environment": {
           "Variables": {
             "SOLUTION_ID": "SO0023",
-            "SOLUTION_VERSION": "v8.1.3",
+            "SOLUTION_VERSION": "v8.1.4",
           },
         },
         "Handler": "index.handler",
@@ -1181,7 +1181,7 @@ Temporary Password: <strong>{####}</strong>
             "POWERTOOLS_LOGGER_LOG_EVENT": "false",
             "POWERTOOLS_LOGGER_LOG_LEVEL": "INFO",
             "SOLUTION_ID": "SO0023",
-            "SOLUTION_VERSION": "v8.1.3",
+            "SOLUTION_VERSION": "v8.1.4",
           },
         },
         "Handler": "index.handler",
@@ -2248,7 +2248,7 @@ Temporary Password: <strong>{####}</strong>
         "Environment": {
           "Variables": {
             "SOLUTION_ID": "SO0023",
-            "SOLUTION_VERSION": "v8.1.3",
+            "SOLUTION_VERSION": "v8.1.4",
           },
         },
         "Handler": "index.handler",
