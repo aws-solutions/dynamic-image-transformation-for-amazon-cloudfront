@@ -146,6 +146,10 @@ const MappingDBSchema = GenericDBSchema.extend({
      * Policy Id for the policy to apply
      */
     policyId: z.string().optional(),
+    /**
+     * Strip the matched path pattern from the request path sent to the origin (path mappings only)
+     */
+    stripPathPattern: z.boolean().optional(),
   }),
   /**
    * GSI-2 partition key

@@ -57,7 +57,8 @@ export class DDBDriverImpl implements DDBDriver {
       return {
         pathPattern: unmarshalled.GSI1SK,
         originId: unmarshalled.Data.originId,
-        policyId: unmarshalled.Data.policyId
+        policyId: unmarshalled.Data.policyId,
+        ...(unmarshalled.Data.stripPathPattern === true && { stripPathPattern: true })
       };
     });
   }

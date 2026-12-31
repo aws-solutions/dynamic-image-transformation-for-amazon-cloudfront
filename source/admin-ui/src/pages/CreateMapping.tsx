@@ -11,6 +11,7 @@ import {
   Textarea,
   Select,
   Alert,
+  Checkbox,
   Container
 } from '@cloudscape-design/components';
 import { MappingProvider, useMappingContext } from '../contexts/MappingContext';
@@ -40,7 +41,8 @@ const CreateMappingContent: React.FC = () => {
     hostHeaderPattern: '',
     pathPattern: '',
     originId: '',
-    policyId: ''
+    policyId: '',
+    stripPathPattern: false
   });
   
   const [loading, setLoading] = useState(false);
@@ -70,7 +72,8 @@ const CreateMappingContent: React.FC = () => {
             hostHeaderPattern: result.data.hostHeaderPattern || '',
             pathPattern: result.data.pathPattern || '',
             originId: result.data.originId,
-            policyId: result.data.policyId || ''
+            policyId: result.data.policyId || '',
+            stripPathPattern: result.data.stripPathPattern === true
           });
         }
       } catch (err) {
@@ -96,6 +99,10 @@ const CreateMappingContent: React.FC = () => {
     }))
   ];
 
+  // Stripping only applies to path mappings; the checkbox value is ignored without a path pattern.
+  const hasPathPattern = !!formData.pathPattern?.trim();
+  const stripPathPattern = hasPathPattern && formData.stripPathPattern === true;
+
   const handleSubmit = async () => {
     setShowValidation(true);
     setValidationErrors({});
@@ -113,7 +120,8 @@ const CreateMappingContent: React.FC = () => {
       ...formData,
       hostHeaderPattern: formData.hostHeaderPattern?.trim() || undefined,
       pathPattern: formData.pathPattern?.trim() || undefined,
-      policyId: formData.policyId?.trim() || undefined
+      policyId: formData.policyId?.trim() || undefined,
+      stripPathPattern: stripPathPattern || undefined
     };
     
     // Use data-models validation
@@ -143,7 +151,9 @@ const CreateMappingContent: React.FC = () => {
         hostHeaderPattern: optionalField(formData.hostHeaderPattern),
         pathPattern: optionalField(formData.pathPattern),
         originId: formData.originId,
-        policyId: optionalId(formData.policyId)
+        policyId: optionalId(formData.policyId),
+        // true when enabled; otherwise removed (edit) or omitted (create)
+        stripPathPattern: stripPathPattern ? true : isEditing ? null : undefined
       };
 
       const result = isEditing && id
@@ -358,6 +368,19 @@ const CreateMappingContent: React.FC = () => {
                       onBlur={() => validateField('pathPattern', formData.pathPattern)}
                       placeholder="e.g., /api/*"
                     />
+                  </FormField>
+
+                  <FormField
+                    controlId="mapping-strip-path-pattern"
+                    description="Remove the matched path pattern from the request path sent to the origin, e.g. with /api/* a request for /api/a.png fetches /a.png from the origin (below its origin path). Only available for path patterns."
+                  >
+                    <Checkbox
+                      checked={stripPathPattern}
+                      disabled={!hasPathPattern}
+                      onChange={({ detail }) => setFormData(prev => ({ ...prev, stripPathPattern: detail.checked }))}
+                    >
+                      Strip path pattern from origin request
+                    </Checkbox>
                   </FormField>
 
                   <FormField

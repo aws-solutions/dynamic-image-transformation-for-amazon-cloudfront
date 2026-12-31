@@ -131,7 +131,10 @@ const MappingDetails: React.FC = () => {
               columns={2}
               items={[
                 { label: 'Host Header Pattern', value: mapping.hostHeaderPattern || 'None' },
-                { label: 'Path Pattern', value: mapping.pathPattern || 'None' }
+                { label: 'Path Pattern', value: mapping.pathPattern || 'None' },
+                ...(mapping.pathPattern
+                  ? [{ label: 'Strip Path Pattern', value: mapping.stripPathPattern ? 'Yes' : 'No' }]
+                  : [])
               ]}
             />
           </Container>

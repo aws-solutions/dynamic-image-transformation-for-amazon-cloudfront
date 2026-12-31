@@ -37,6 +37,8 @@ export class RequestResolverService {
 
       let originResult: OriginConfiguration;
       let policyId: string | null = null;
+      // Path pattern to strip from the origin request (only set for path mappings that opt in)
+      let stripPattern: string | undefined;
 
       // Step 1.5: Check for custom header override
       // The override skips mappings and mapping policies entirely. It is safe only because the header is in the
@@ -78,10 +80,13 @@ export class RequestResolverService {
         // Step 3: Try to resolve origin configuration (may be null for fallback)
         originResult = await this.originResolver.resolve(mappingResult.selectedMapping);
         policyId = mappingResult.selectedMapping.policyId;
+        if (mappingResult.resolvedBy === 'path' && mappingResult.pathMatch?.stripPathPattern) {
+          stripPattern = mappingResult.pathMatch.pathPattern;
+        }
       }
 
       // Step 4: Build final URL
-      const finalUrl = UrlBuilder.buildOriginUrl(req, originResult);
+      const finalUrl = UrlBuilder.buildOriginUrl(req, originResult, stripPattern);
 
       // Step 5: Fetch the origin image once; validates TLS, status and content type on the way
       await this.connectionManager.fetchOriginImage(finalUrl, imageRequest, originResult?.originHeaders);

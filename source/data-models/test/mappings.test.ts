@@ -362,4 +362,45 @@ describe('Mapping Schema Validation', () => {
     });
   });
 
+  describe('stripPathPattern', () => {
+    const originId = '550e8400-e29b-41d4-a716-446655440000';
+
+    test('defaults to absent on create', () => {
+      const result = validateMappingCreate({ mappingName: 'm', pathPattern: '/api/*', originId });
+      expect(result.success).toBe(true);
+      expect(result.data?.stripPathPattern).toBeUndefined();
+    });
+
+    test('accepts true for a path pattern mapping', () => {
+      expect(validateMappingCreate({ mappingName: 'm', pathPattern: '/api/*', originId, stripPathPattern: true }).success).toBe(true);
+      expect(validateMapping(createValidMapping({ pathPattern: '/api/*', stripPathPattern: true })).success).toBe(true);
+    });
+
+    test('rejects true for a host header mapping', () => {
+      expect(
+        validateMappingCreate({ mappingName: 'm', hostHeaderPattern: 'example.com', originId, stripPathPattern: true }).success
+      ).toBe(false);
+      expect(validateMapping(createValidMapping({ hostHeaderPattern: 'example.com', stripPathPattern: true })).success).toBe(false);
+    });
+
+    test('accepts false for a host header mapping', () => {
+      expect(
+        validateMappingCreate({ mappingName: 'm', hostHeaderPattern: 'example.com', originId, stripPathPattern: false }).success
+      ).toBe(true);
+    });
+
+    test('rejects non-boolean values', () => {
+      expect(validateMappingCreate({ mappingName: 'm', pathPattern: '/api/*', originId, stripPathPattern: 'yes' }).success).toBe(false);
+    });
+
+    test('update accepts the flag alone and null for removal', () => {
+      expect(validateMappingUpdate({ stripPathPattern: true }).success).toBe(true);
+      expect(validateMappingUpdate({ stripPathPattern: null }).success).toBe(true);
+    });
+
+    test('update rejects enabling the flag together with a host header pattern', () => {
+      expect(validateMappingUpdate({ stripPathPattern: true, hostHeaderPattern: 'example.com', pathPattern: null }).success).toBe(false);
+    });
+  });
+
 });
